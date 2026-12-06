@@ -1,81 +1,41 @@
 <?php
-class AuthController {
-
-  public static function showRegister() {
-    Flight::render('auth/register', [
-      'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-      'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-      'success' => false
-    ]);
-  }
-
-  public static function validateRegisterAjax() {
-    header('Content-Type: application/json; charset=utf-8');
-
-    try {
-      $pdo  = Flight::db();
-      $repo = new UserRepository($pdo);
-
-      $req = Flight::request();
-
-      $input = [
-        'nom' => $req->data->nom,
-        'prenom' => $req->data->prenom,
-        'email' => $req->data->email,
-        'password' => $req->data->password,
-        'confirm_password' => $req->data->confirm_password,
-        'telephone' => $req->data->telephone,
-      ];
-
-      $res = Validator::validateRegister($input, $repo);
-
-      Flight::json([
-        'ok' => $res['ok'],
-        'errors' => $res['errors'],
-        'values' => $res['values'],
-      ]);
-    } catch (Throwable $e) {
-      http_response_code(500);
-      Flight::json([
-        'ok' => false,
-        'errors' => ['_global' => 'Erreur serveur lors de la validation.'],
-        'values' => []
-      ]);
-    }
-  }
-
-  public static function postRegister() {
-    $pdo  = Flight::db();
-    $repo = new UserRepository($pdo);
-    $svc  = new UserService($repo);
-
-    $req = Flight::request();
-
-    $input = [
-      'nom' => $req->data->nom,
-      'prenom' => $req->data->prenom,
-      'email' => $req->data->email,
-      'password' => $req->data->password,
-      'confirm_password' => $req->data->confirm_password,
-      'telephone' => $req->data->telephone,
-    ];
-
-    $res = Validator::validateRegister($input, $repo);
-
-    if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
-      Flight::render('auth/register', [
-        'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-        'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-        'success' => true
-      ]);
-      return;
+class AuthController
+{
+    public static function register()
+    {
+        $user = (new AuthService())->register(jsonInput());
+        Flight::json(['user' => $user, 'redirect' => Flight::get('config')['home']], 201);
     }
 
-    Flight::render('auth/register', [
-      'values' => $res['values'],
-      'errors' => $res['errors'],
-      'success' => false
-    ]);
-  }
+    public static function login()
+    {
+        $data = jsonInput();
+        $user = (new AuthService())->login($data['email'] ?? '', $data['password'] ?? '', Flight::request()->ip);
+        Flight::json(['user' => $user, 'redirect' => Flight::get('config')['home']]);
+    }
+
+    public static function logout()
+    {
+        (new AuthService())->logout();
+        Flight::json(['message' => 'Vous êtes déconnecté.']);
+    }
+
+    public static function forgot()
+    {
+        $data = jsonInput();
+        (new AuthService())->forgot($data['email'] ?? '');
+        Flight::json(['message' => "Si cette adresse existe, un lien de réinitialisation vient d'être envoyé."]);
+    }
+
+    public static function reset()
+    {
+        $data = jsonInput();
+        (new AuthService())->reset($data['token'] ?? '', $data['password'] ?? '', $data['password_confirm'] ?? '');
+        Flight::json(['message' => 'Mot de passe modifié. Vous pouvez vous connecter.', 'redirect' => '/login']);
+    }
+
+    public static function me()
+    {
+        Flight::json(['user' => Guard::user()]);
+    }
 }

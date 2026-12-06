@@ -1,73 +1,51 @@
-<?php
-function e($v){ return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
-function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? 'is-invalid' : ''; }
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <title>Inscription</title>
-  <link rel="stylesheet" href="/flight-mvc-validation-skeleton/public/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card">
-        <div class="card-header text-center"><h4>Inscription utilisateur</h4></div>
-        <div class="card-body">
-
-          <?php if (!empty($success)): ?>
-            <div class="alert alert-success">Inscription réussie ✅</div>
-          <?php endif; ?>
-
-          <form id="registerForm" method="post" action="/register" novalidate>
-            <div id="formStatus" class="alert d-none"></div>
-
-            <div class="mb-3">
-              <label for="nom" class="form-label">Nom</label>
-              <input id="nom" name="nom" class="form-control <?= cls_invalid($errors,'nom') ?>" value="<?= e($values['nom'] ?? '') ?>">
-              <div class="invalid-feedback" id="nomError"><?= e($errors['nom'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="prenom" class="form-label">Prénom</label>
-              <input id="prenom" name="prenom" class="form-control <?= cls_invalid($errors,'prenom') ?>" value="<?= e($values['prenom'] ?? '') ?>">
-              <div class="invalid-feedback" id="prenomError"><?= e($errors['prenom'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-              <input id="email" name="email" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>">
-              <div class="invalid-feedback" id="emailError"><?= e($errors['email'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="password" class="form-label">Mot de passe</label>
-              <input id="password" name="password" type="password" class="form-control <?= cls_invalid($errors,'password') ?>">
-              <div class="invalid-feedback" id="passwordError"><?= e($errors['password'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="confirm_password" class="form-label">Confirmation</label>
-              <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= cls_invalid($errors,'confirm_password') ?>">
-              <div class="invalid-feedback" id="confirmPasswordError"><?= e($errors['confirm_password'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="telephone" class="form-label">Téléphone</label>
-              <input id="telephone" name="telephone" class="form-control <?= cls_invalid($errors,'telephone') ?>" value="<?= e($values['telephone'] ?? '') ?>">
-              <div class="invalid-feedback" id="telephoneError"><?= e($errors['telephone'] ?? '') ?></div>
-            </div>
-
-            <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
-          </form>
-
-          <script src="/flight-mvc-validation-skeleton/public/js/validation-ajax.js" defer></script>
-        </div>
-      </div>
+<form class="login-form" data-api="/api/auth/register" novalidate>
+  <div class="eyebrow">NOUVEAU COMPTE</div>
+  <h2>Créer un compte</h2>
+  <p class="muted">Vous serez le chef de votre département et pourrez ajouter vos membres.</p>
+  <div class="form-grid">
+    <div class="field">
+      <label for="first_name">Prénom</label>
+      <input id="first_name" name="first_name" autocomplete="given-name" required maxlength="100">
+    </div>
+    <div class="field">
+      <label for="last_name">Nom</label>
+      <input id="last_name" name="last_name" autocomplete="family-name" required maxlength="100">
     </div>
   </div>
-</div>
-</body>
-</html>
+  <div class="field">
+    <label for="department_id">Département</label>
+    <select id="department_id" name="department_id" required>
+      <option value="">Choisir un département</option>
+      <?php foreach ($departments as $department): ?>
+        <option value="<?= (int) $department['id'] ?>"><?= e($department['name']) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <?php if (!$departments): ?>
+      <span class="field-error">Tous les départements ont déjà un chef.</span>
+    <?php endif; ?>
+  </div>
+  <div class="field">
+    <label for="position_id">Poste</label>
+    <select id="position_id" name="position_id" required>
+      <option value="">Choisir un poste</option>
+      <?php foreach ($positions as $position): ?>
+        <option value="<?= (int) $position['id'] ?>"><?= e($position['name']) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+  <div class="field">
+    <label for="email">Adresse e-mail</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+  </div>
+  <div class="field">
+    <label for="password">Mot de passe (8 caractères minimum)</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+  </div>
+  <div class="field">
+    <label for="password_confirm">Confirmer le mot de passe</label>
+    <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required>
+  </div>
+  <p class="form-error" role="alert" hidden></p>
+  <button class="btn btn-primary" type="submit"<?= $departments ? '' : ' disabled' ?>>Créer mon compte</button>
+  <p class="login-note"><a href="<?= e($base) ?>/login">J'ai déjà un compte</a></p>
+</form>

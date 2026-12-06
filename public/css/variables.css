@@ -1,0 +1,19 @@
+:root {
+  --black: #000000;
+  --prussian-blue: #14213d;
+  --orange: #fca311;
+  --alabaster-grey: #e5e5e5;
+  --white: #ffffff;
+  --text-muted: color-mix(in srgb, var(--black) 58%, var(--white));
+  --border: color-mix(in srgb, var(--black) 12%, var(--white));
+  --blue-soft: color-mix(in srgb, var(--prussian-blue) 8%, var(--white));
+  --orange-soft: color-mix(in srgb, var(--orange) 18%, var(--white));
+  --shadow: 0 12px 34px color-mix(in srgb, var(--black) 9%, transparent);
+  --shadow-small: 0 3px 12px color-mix(in srgb, var(--black) 7%, transparent);
+  --radius: 12px;
+  --radius-lg: 16px;
+  --sidebar-width: 258px;
+  --font-body: "Inter", sans-serif;
+  --font-display: "Sora", sans-serif;
+  --transition: 180ms ease;
+}
