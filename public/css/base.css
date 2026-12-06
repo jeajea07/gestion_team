@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--alabaster-grey);color:var(--black);font:400 14px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button,a,select{ -webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4,p{margin-top:0}
+h1,h2,h3{font-family:var(--font-display);color:var(--prussian-blue);letter-spacing:-.035em}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.2;margin-bottom:8px}
+h2{font-size:21px;margin-bottom:6px}
+h3{font-size:16px;margin-bottom:6px}
+small,.muted{color:var(--text-muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+[hidden]{display:none!important}
+.skip-link{position:fixed;z-index:1000;top:-60px;left:12px;background:var(--orange);color:var(--prussian-blue);padding:10px 14px;border-radius:8px;font-weight:700}
+.skip-link:focus{top:12px}
+.empty-state{text-align:center;padding:38px 20px;color:var(--text-muted)}
+.empty-state svg{width:76px;height:76px;color:var(--prussian-blue);opacity:.65;margin-bottom:12px}
+.empty-state h3{margin-bottom:5px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Masquage réel des commandes réservées au chef selon le rôle actif. */
+body[data-role="membre"] [data-role="chef"]{display:none!important}

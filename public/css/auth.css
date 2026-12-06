@@ -1,0 +1,9 @@
+.form-error{border-left:3px solid var(--orange);background:var(--orange-soft);color:var(--prussian-blue);padding:10px 12px;border-radius:8px;font-size:12px;font-weight:600}
+.form-error[hidden]{display:none}
+.field-error{font-size:11px;font-weight:600;color:var(--prussian-blue)}
+.field-error:before{content:"Erreur : "}
+.login-note{font-size:11px}
+.login-note a{color:var(--prussian-blue);font-weight:700;text-decoration:underline}
+.btn[disabled]{opacity:.6;cursor:not-allowed;transform:none}
+.temp-password{display:block;background:var(--blue-soft);padding:12px;border-radius:8px;font-family:monospace;font-size:16px;letter-spacing:.05em;text-align:center}
+.profile-mini{text-decoration:none}
