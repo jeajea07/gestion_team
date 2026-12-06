@@ -4,14 +4,14 @@ class AuthController
     public static function register()
     {
         $user = (new AuthService())->register(jsonInput());
-        Flight::json(['user' => $user, 'redirect' => Flight::get('config')['home']], 201);
+        Flight::json(['user' => $user, 'redirect' => Guard::home($user)], 201);
     }
 
     public static function login()
     {
         $data = jsonInput();
         $user = (new AuthService())->login($data['email'] ?? '', $data['password'] ?? '', Flight::request()->ip);
-        Flight::json(['user' => $user, 'redirect' => Flight::get('config')['home']]);
+        Flight::json(['user' => $user, 'redirect' => Guard::home($user)]);
     }
 
     public static function logout()
@@ -23,7 +23,7 @@ class AuthController
     public static function forgot()
     {
         $data = jsonInput();
-        (new AuthService())->forgot($data['email'] ?? '');
+        (new AuthService())->forgot($data['email'] ?? '', Flight::request()->ip);
         Flight::json(['message' => "Si cette adresse existe, un lien de réinitialisation vient d'être envoyé."]);
     }
 

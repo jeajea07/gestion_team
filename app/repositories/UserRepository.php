@@ -3,7 +3,14 @@ class UserRepository
 {
     private $db;
     private $columns = "u.id, u.department_id, u.position_id, u.first_name, u.last_name, CONCAT(u.first_name, ' ', u.last_name) AS name, u.email, p.name AS position, u.role, d.name AS department_name";
-    private $from = 'FROM users u JOIN departments d ON d.id = u.department_id JOIN positions p ON p.id = u.position_id';
+    private $from = 'FROM users u LEFT JOIN departments d ON d.id = u.department_id LEFT JOIN positions p ON p.id = u.position_id';
+
+    private $filter = "WHERE u.role <> 'admin' AND (? = 0 OR u.department_id = ?) AND (CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR u.email LIKE ? OR p.name LIKE ?)";
+    private $sorts = [
+        'team' => 'd.name ASC, u.role ASC, u.last_name ASC, u.first_name ASC',
+        'name' => 'u.last_name ASC, u.first_name ASC',
+        'position' => 'p.name ASC, u.last_name ASC, u.first_name ASC',
+    ];
 
     public function __construct()
     {
@@ -31,12 +38,27 @@ class UserRepository
         return $stmt->fetch() ?: null;
     }
 
-    public function listByDepartment($departmentId, $search)
+    public function listUsers($departmentId, $search, $sort, $limit, $offset)
+    {
+        $order = $this->sorts[$sort] ?? $this->sorts['team'];
+        $limit = (int) $limit;
+        $offset = (int) $offset;
+        $stmt = $this->db->prepare("SELECT {$this->columns} {$this->from} {$this->filter} ORDER BY {$order} LIMIT {$limit} OFFSET {$offset}");
+        $stmt->execute($this->filterParams($departmentId, $search));
+        return $stmt->fetchAll();
+    }
+
+    public function countUsers($departmentId, $search)
+    {
+        $stmt = $this->db->prepare("SELECT COUNT(*) {$this->from} {$this->filter}");
+        $stmt->execute($this->filterParams($departmentId, $search));
+        return (int) $stmt->fetchColumn();
+    }
+
+    private function filterParams($departmentId, $search)
     {
         $like = '%' . $search . '%';
-        $stmt = $this->db->prepare("SELECT {$this->columns} {$this->from} WHERE u.department_id = ? AND (CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR u.email LIKE ? OR p.name LIKE ?) ORDER BY u.role ASC, u.last_name ASC, u.first_name ASC");
-        $stmt->execute([$departmentId, $like, $like, $like]);
-        return $stmt->fetchAll();
+        return [$departmentId, $departmentId, $like, $like, $like];
     }
 
     public function emailTaken($email, $exceptId = 0)
@@ -65,6 +87,24 @@ class UserRepository
     {
         $stmt = $this->db->prepare('UPDATE users SET first_name = ?, last_name = ?, email = ?, position_id = ? WHERE id = ?');
         $stmt->execute([$data['first_name'], $data['last_name'], $data['email'], $data['position_id'], $id]);
+    }
+
+    public function updateName($id, $firstName, $lastName)
+    {
+        $stmt = $this->db->prepare('UPDATE users SET first_name = ?, last_name = ? WHERE id = ?');
+        $stmt->execute([$firstName, $lastName, $id]);
+    }
+
+    public function setRole($id, $role)
+    {
+        $stmt = $this->db->prepare('UPDATE users SET role = ? WHERE id = ?');
+        $stmt->execute([$role, $id]);
+    }
+
+    public function demoteChefs($departmentId, $exceptId)
+    {
+        $stmt = $this->db->prepare("UPDATE users SET role = 'membre' WHERE department_id = ? AND role = 'chef' AND id <> ?");
+        $stmt->execute([$departmentId, $exceptId]);
     }
 
     public function updatePassword($id, $hash)

@@ -55,3 +55,30 @@ const Forms = {
     }
   },
 };
+
+const Pager = {
+  render(container, page, pages, onChange) {
+    if (pages <= 1) {
+      container.innerHTML = "";
+      return;
+    }
+    container.innerHTML = `
+      <button class="btn btn-secondary" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Précédent</button>
+      <span class="pager-info">Page ${page} sur ${pages}</span>
+      <button class="btn btn-secondary" data-page="${page + 1}" ${page >= pages ? "disabled" : ""}>Suivant</button>`;
+    container.onclick = (event) => {
+      const button = event.target.closest("[data-page]");
+      if (button && !button.disabled) onChange(Number(button.dataset.page));
+    };
+  },
+};
+
+const Notify = {
+  error(message) {
+    UI.toast("Erreur : " + message, 6000);
+  },
+
+  panel(message) {
+    return `<div class="empty-state"><h3>Impossible de charger la liste</h3><p>${UI.escape(message)}</p><button class="btn btn-secondary" data-retry>Réessayer</button></div>`;
+  },
+};

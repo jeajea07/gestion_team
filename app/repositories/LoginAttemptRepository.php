@@ -10,6 +10,7 @@ class LoginAttemptRepository
 
     public function add($email, $ip)
     {
+        $this->db->exec('DELETE FROM login_attempts WHERE attempted_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
         $stmt = $this->db->prepare('INSERT INTO login_attempts (email, ip) VALUES (?, ?)');
         $stmt->execute([$email, $ip]);
     }

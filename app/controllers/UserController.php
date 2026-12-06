@@ -4,27 +4,35 @@ class UserController
     public static function index()
     {
         $me = Guard::user();
-        $search = Flight::request()->query->q ?? '';
-        Flight::json(['users' => (new UserService())->list($me, $search)]);
+        Flight::json((new UserService())->list($me, Flight::request()->query->getData()));
     }
 
     public static function store()
     {
-        $chef = Guard::chef();
-        Flight::json((new UserService())->create($chef, jsonInput()), 201);
+        $actor = Guard::can('member.create');
+        Flight::json((new UserService())->create($actor, jsonInput()), 201);
     }
 
     public static function update($id)
     {
-        $chef = Guard::chef();
-        $user = (new UserService())->update($chef, (int) $id, jsonInput());
+        $actor = Guard::can('member.update');
+        $user = (new UserService())->update($actor, (int) $id, jsonInput());
         Flight::json(['user' => $user]);
     }
 
     public static function destroy($id)
     {
-        $chef = Guard::chef();
-        (new UserService())->delete($chef, (int) $id);
+        $actor = Guard::can('member.delete');
+        (new UserService())->delete($actor, (int) $id);
         Flight::json(['message' => 'Membre supprimé.']);
+    }
+
+    public static function role($id)
+    {
+        $admin = Guard::admin();
+        $data = jsonInput();
+        $user = (new UserService())->assignRole($admin, (int) $id, $data['role'] ?? '');
+        $label = $user['role'] === 'chef' ? 'chef de ' . $user['department_name'] : 'simple membre';
+        Flight::json(['user' => $user, 'message' => $user['name'] . ' est maintenant ' . $label . '.']);
     }
 }

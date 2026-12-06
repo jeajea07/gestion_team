@@ -13,7 +13,9 @@
   <p class="form-error" role="alert" hidden></p>
   <button class="btn btn-primary" type="submit">Se connecter</button>
   <p class="login-note">
-    <a href="<?= e($base) ?>/forgot-password">Mot de passe oublié ?</a> ·
-    <a href="<?= e($base) ?>/register">Créer un compte</a>
+    <a href="<?= e($base) ?>/forgot-password">Mot de passe oublié ?</a>
+    <?php if ($registration): ?>
+      · <a href="<?= e($base) ?>/register">Créer un compte</a>
+    <?php endif; ?>
   </p>
 </form>
